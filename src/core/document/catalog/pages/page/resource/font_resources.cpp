@@ -3,6 +3,7 @@
 #include "ripper/pdf/core/document.hpp"
 #include "ripper/pdf/core/document/catalog/pages/page/resource/page_resources.hpp"
 #include "ripper/pdf/core/document/font/font.hpp"
+#include "ripper/pdf/core/document/font/simple/type1_font.hpp"
 #include "ripper/pdf/core/document/object/helpers/indirect_object.hpp"
 #include "ripper/pdf/core/document/object/object.hpp"
 #include "ripper/pdf/core/exceptions/exception.hpp"
@@ -10,6 +11,7 @@
 #include <cstddef>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace ripper::pdf::core
 {
@@ -99,9 +101,22 @@ void font_resources::set(std::string_view name, indirect_object& font)
     entries().set(std::string{name}, object{font.identity().reference()});
 }
 
-std::string font_resources::add(font& value)
+registered_font font_resources::add(font& value)
 {
-    return add(value.obj());
+    auto name = add(value.obj());
+    return registered_font{std::move(name), value};
+}
+
+registered_font font_resources::add_standard(standard_font value)
+{
+    auto created = type1_font::create_standard(document(), value);
+    return add(created);
+}
+
+registered_font font_resources::add_standard(standard_font value, std::string_view encoding)
+{
+    auto created = type1_font::create_standard(document(), value, encoding);
+    return add(created);
 }
 
 void font_resources::set(std::string_view name, font& value)

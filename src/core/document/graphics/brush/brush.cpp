@@ -1,6 +1,7 @@
 #include "ripper/pdf/core/document/graphics/brush/brush.hpp"
 
 #include "ripper/pdf/core/document/catalog/pages/page/content/operator.hpp"
+#include "ripper/pdf/core/document/font/registered_font.hpp"
 #include "ripper/pdf/core/exceptions/exception.hpp"
 #include "ripper/pdf/core/serializer/content/content_stream_serializer.hpp"
 
@@ -253,6 +254,11 @@ brush& brush::set_stroke_color(std::span<const double> components, std::string_v
 brush& brush::set_font(std::string_view font_name, double size)
 {
     return op(content_operator::Tf, {object{name_object{std::string{font_name}}}, object{size}});
+}
+
+brush& brush::set_font(const registered_font& font, double size)
+{
+    return set_font(font.name(), size);
 }
 
 brush& brush::set_character_spacing(double spacing)

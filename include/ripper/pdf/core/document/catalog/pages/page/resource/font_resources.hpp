@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ripper/pdf/core/document/font/registered_font.hpp"
 #include "ripper/pdf/core/document/object/helpers/direct_object_view.hpp"
 
 #include <string>
@@ -8,7 +9,6 @@
 namespace ripper::pdf::core
 {
 class dictionary_object;
-class font;
 class indirect_object;
 class object;
 class page_resources;
@@ -61,9 +61,23 @@ public:
     /// Registers `font` under a generated unique name and returns that name.
     [[nodiscard]] std::string add(indirect_object& font);
 
-    /// Registers a typed `font` under a generated unique name and returns that
-    /// name.
-    [[nodiscard]] std::string add(font& value);
+    /// Registers a typed `font` under a generated unique name and returns a
+    /// handle carrying that name, the font view, and its face.
+    [[nodiscard]] registered_font add(font& value);
+
+    /// Creates a standard-14 Type 1 font with its built-in encoding name,
+    /// registers it, and returns a handle.
+    ///
+    /// @throws logic_exception if the font cannot be created or registered.
+    [[nodiscard]] registered_font add_standard(standard_font value);
+
+    /// Creates a standard-14 Type 1 font with an explicit encoding, registers
+    /// it, and returns a handle.
+    ///
+    /// Pass `""` to omit `/Encoding` and rely on the font's built-in encoding.
+    ///
+    /// @throws logic_exception if the font cannot be created or registered.
+    [[nodiscard]] registered_font add_standard(standard_font value, std::string_view encoding);
 
     /// Registers or overwrites `name` with `font`.
     void set(std::string_view name, indirect_object& font);

@@ -9,6 +9,11 @@
 #include <string_view>
 #include <variant>
 
+namespace ripper::pdf::core
+{
+class registered_font;
+}
+
 namespace ripper::pdf::core::graphics
 {
 class brush;
@@ -47,6 +52,9 @@ public:
 
     /// Set the font resource name and size (`Tf`).
     text& set_font(std::string_view font_name, double size);
+
+    /// Set the font from a registered font handle (`Tf`).
+    text& set_font(const registered_font& font, double size);
 
     /// Set character spacing (`Tc`).
     text& set_character_spacing(double spacing);
