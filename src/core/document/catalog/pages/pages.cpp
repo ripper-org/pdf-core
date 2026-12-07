@@ -214,24 +214,24 @@ void pages::each(const std::function<void(class page&)>& callback)
     walk(page_tree_node{obj()}, 0);
 }
 
+class page pages::append_page(ripper::pdf::core::media_box box)
+{
+    return insert_page(count(), box.rect());
+}
+
 class page pages::append_page(const geometry::rect& box)
 {
     return insert_page(count(), box);
 }
 
-class page pages::append_page(page_size size, page_orientation orientation)
+class page pages::prepend_page(ripper::pdf::core::media_box box)
 {
-    return append_page(ripper::pdf::core::media_box(size, orientation));
+    return insert_page(0, box.rect());
 }
 
 class page pages::prepend_page(const geometry::rect& box)
 {
     return insert_page(0, box);
-}
-
-class page pages::prepend_page(page_size size, page_orientation orientation)
-{
-    return prepend_page(ripper::pdf::core::media_box(size, orientation));
 }
 
 class page pages::insert_page(std::uint64_t index, const geometry::rect& box)
@@ -299,9 +299,9 @@ class page pages::insert_page(std::uint64_t index, const geometry::rect& box)
     return created;
 }
 
-class page pages::insert_page(std::uint64_t index, page_size size, page_orientation orientation)
+class page pages::insert_page(std::uint64_t index, ripper::pdf::core::media_box box)
 {
-    return insert_page(index, ripper::pdf::core::media_box(size, orientation));
+    return insert_page(index, box.rect());
 }
 
 void pages::remove(std::uint64_t page_index)

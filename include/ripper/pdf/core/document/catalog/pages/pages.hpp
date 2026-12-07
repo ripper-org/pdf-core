@@ -1,7 +1,7 @@
 #pragma once
 
+#include "ripper/pdf/core/document/catalog/pages/media_box.hpp"
 #include "ripper/pdf/core/document/catalog/pages/page/page.hpp"
-#include "ripper/pdf/core/document/catalog/pages/page_size.hpp"
 #include "ripper/pdf/core/document/geometry/rect.hpp"
 #include "ripper/pdf/core/document/object/helpers/indirect_object_view.hpp"
 
@@ -103,22 +103,23 @@ public:
 
     /// Creates a page at the end of this node's /Kids.
     ///
-    /// The default /MediaBox is US Letter; pass a `page_size` or a rectangle to
+    /// The default /MediaBox is A4; pass a `media_box` or a rectangle to
     /// override it. Negative extents are normalized.
+    ///
+    /// The type is qualified because the `media_box()` accessor below hides the
+    /// namespace-scope name inside this class.
     [[nodiscard]] class page
-    append_page(const geometry::rect& box = ripper::pdf::core::media_box(page_size::a4));
+    append_page(ripper::pdf::core::media_box box = ripper::pdf::core::media_box::a4());
 
-    /// Creates a page of `size` at the end of this node's /Kids.
-    [[nodiscard]] class page append_page(page_size size,
-                                         page_orientation orientation = page_orientation::portrait);
+    /// Creates a page whose /MediaBox is the given rectangle.
+    [[nodiscard]] class page append_page(const geometry::rect& box);
 
     /// Creates a page at the beginning of this node's /Kids.
     [[nodiscard]] class page
-    prepend_page(const geometry::rect& box = ripper::pdf::core::media_box(page_size::a4));
+    prepend_page(ripper::pdf::core::media_box box = ripper::pdf::core::media_box::a4());
 
-    /// Creates a page of `size` at the beginning of this node's /Kids.
-    [[nodiscard]] class page
-    prepend_page(page_size size, page_orientation orientation = page_orientation::portrait);
+    /// Creates a page with the given rectangle at the beginning of /Kids.
+    [[nodiscard]] class page prepend_page(const geometry::rect& box);
 
     /// Creates a page before position `index` in this node's subtree.
     ///
@@ -129,11 +130,10 @@ public:
     /// @throws logic_exception if `index > count()`.
     [[nodiscard]] class page
     insert_page(std::uint64_t index,
-                const geometry::rect& box = ripper::pdf::core::media_box(page_size::a4));
+                ripper::pdf::core::media_box box = ripper::pdf::core::media_box::a4());
 
-    /// Creates a page of `size` before position `index` in this node's subtree.
-    [[nodiscard]] class page insert_page(std::uint64_t index, page_size size,
-                                         page_orientation orientation = page_orientation::portrait);
+    /// Creates a page with the given rectangle before position `index`.
+    [[nodiscard]] class page insert_page(std::uint64_t index, const geometry::rect& box);
 
     /// Removes the page at `index` from the page tree.
     ///

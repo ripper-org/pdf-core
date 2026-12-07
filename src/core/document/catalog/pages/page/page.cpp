@@ -1,8 +1,8 @@
 #include "ripper/pdf/core/document/catalog/pages/page/page.hpp"
 
 #include "ripper/pdf/core/document.hpp"
+#include "ripper/pdf/core/document/catalog/pages/media_box.hpp"
 #include "ripper/pdf/core/document/catalog/pages/page/content/page_contents.hpp"
-#include "ripper/pdf/core/document/catalog/pages/page_size.hpp"
 #include "ripper/pdf/core/document/catalog/pages/page_tree_node.hpp"
 #include "ripper/pdf/core/document/catalog/pages/pages.hpp"
 #include "ripper/pdf/core/document/graphics/brush/brush.hpp"
@@ -62,7 +62,7 @@ page page::create(pages& parent, std::size_t child_index, const geometry::rect& 
 
 geometry::rect page::media_box()
 {
-    const auto letter = ripper::pdf::core::media_box(page_size::letter);
+    const auto letter = ripper::pdf::core::media_box::letter().rect();
     auto& doc = obj().identity().owner();
 
     const auto* dict = obj().content().as_dictionary();
