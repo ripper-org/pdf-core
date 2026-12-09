@@ -2,37 +2,44 @@
 #include "ripper/pdf/core/document/catalog/pages/page/content/page_contents.hpp"
 #include "ripper/pdf/core/document/catalog/pages/page/resource/font_resources.hpp"
 #include "ripper/pdf/core/document/font/font.hpp"
-#include "ripper/pdf/core/document/font/simple/type1_font.hpp"
+#include "ripper/pdf/core/document/font/standard_type1_font.hpp"
 #include "ripper/pdf/core/document/graphics/brush/brush.hpp"
 
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <string>
 
 namespace ripper::pdf::core
 {
-TEST_CASE("create_standard builds a Type 1 font dictionary", "[font]")
+TEST_CASE("standard_type1_font builds a generic Type 1 font", "[font]")
 {
     writer_document fixture;
 
-    auto helvetica = type1_font::create_standard(fixture.doc(), standard_font::helvetica);
+    auto helvetica = standard_type1_font::helvetica(fixture.doc());
 
     REQUIRE(helvetica.subtype() == "Type1");
     REQUIRE(helvetica.base_font() == "Helvetica");
     REQUIRE(helvetica.name().has_value());
     REQUIRE(*helvetica.name() == "Helvetica");
-    REQUIRE(helvetica.encoding().name() == "StandardEncoding");
+    REQUIRE(helvetica.is_indirect());
+    REQUIRE(helvetica.is_standard());
     REQUIRE_FALSE(helvetica.is_composite());
+    REQUIRE_FALSE(helvetica.is_embedded());
+    REQUIRE_FALSE(helvetica.descriptor().has_value());
+
+    const auto face = helvetica.face();
+    REQUIRE(face.name() == "Helvetica");
+    REQUIRE(face.encoding() == "StandardEncoding");
+    REQUIRE(face.is_latin_standard());
 
     const auto& dictionary = helvetica.dictionary();
     REQUIRE(dictionary.get_name("Type")->value == "Font");
 
-    const auto face = helvetica.face();
-    REQUIRE(face.name() == "Helvetica");
-    REQUIRE(face.is_latin_standard());
-
-    auto symbol = type1_font::create_standard(fixture.doc(), standard_font::symbol);
+    auto symbol = standard_type1_font::symbol(fixture.doc());
     REQUIRE(symbol.base_font() == "Symbol");
-    REQUIRE(symbol.encoding().empty());
+    const auto symbol_face = symbol.face();
+    REQUIRE(symbol_face.encoding().empty());
+    REQUIRE(symbol.is_standard());
 }
 
 TEST_CASE("a standard font survives save and reopen", "[font][e2e][save]")
@@ -48,7 +55,7 @@ TEST_CASE("a standard font survives save and reopen", "[font][e2e][save]")
         auto target = pages.page(0);
         REQUIRE(target.has_value());
 
-        auto helvetica = type1_font::create_standard(doc, standard_font::helvetica);
+        auto helvetica = standard_type1_font::helvetica(doc);
         const auto registered = target->resources().fonts().add(helvetica);
 
         target->brush(graphics::brush_mode::append)
@@ -68,16 +75,13 @@ TEST_CASE("a standard font survives save and reopen", "[font][e2e][save]")
     auto fonts = target->resources().fonts();
     REQUIRE(fonts.has("F1"));
 
-    const auto* entry = fonts.find("F1");
-    REQUIRE(entry != nullptr);
-
-    auto* font_object = read_back.resolve_object(*entry->as_indirect_reference());
-    REQUIRE(font_object != nullptr);
-
-    font loaded{*font_object};
-    REQUIRE(loaded.base_font() == "Helvetica");
-    REQUIRE(loaded.subtype() == "Type1");
-    REQUIRE(loaded.face().is_latin_standard());
+    auto loaded = fonts.get("F1");
+    REQUIRE(loaded.has_value());
+    REQUIRE(loaded->value().is_indirect());
+    REQUIRE(loaded->value().base_font() == "Helvetica");
+    REQUIRE(loaded->value().subtype() == "Type1");
+    REQUIRE(loaded->value().face().is_latin_standard());
+    REQUIRE(loaded->value().measure("Hello", 11.0) == Catch::Approx(25.058));
 
     auto contents = target->content();
     REQUIRE(contents.size() == 1);

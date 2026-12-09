@@ -9,6 +9,7 @@
 #include "ripper/pdf/core/exceptions/exception.hpp"
 #include "test_fixture.hpp"
 
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <cstddef>
 #include <iomanip>
@@ -143,17 +144,12 @@ TEST_CASE("page fonts expose registered fonts", "[page_fonts]")
     REQUIRE(fonts.has("F1"));
     REQUIRE_FALSE(fonts.has("F2"));
 
-    const auto* entry = fonts.find("F1");
-    REQUIRE(entry != nullptr);
-    REQUIRE(entry->is_indirect_reference());
-    REQUIRE(fonts.find("F2") == nullptr);
-
-    auto* font = doc.resolve_object(*entry->as_indirect_reference());
-    REQUIRE(font != nullptr);
-
-    const auto* dictionary = font->content().as_dictionary();
-    REQUIRE(dictionary != nullptr);
-    REQUIRE(dictionary->get_name("BaseFont")->value == "Helvetica");
+    auto loaded = fonts.get("F1");
+    REQUIRE(loaded.has_value());
+    REQUIRE(loaded->value().is_indirect());
+    REQUIRE(loaded->value().base_font() == "Helvetica");
+    REQUIRE(loaded->value().measure("Hello", 10.0) == Catch::Approx(22.78));
+    REQUIRE_FALSE(fonts.get("F2").has_value());
 }
 
 TEST_CASE("page fonts generate unique names", "[page_fonts]")
@@ -166,21 +162,20 @@ TEST_CASE("page fonts generate unique names", "[page_fonts]")
 
     auto fonts = candidate->resources().fonts();
 
-    const auto* entry = fonts.find("F1");
-    REQUIRE(entry != nullptr);
+    auto first = fonts.get("F1");
+    REQUIRE(first.has_value());
 
-    auto* existing = doc.resolve_object(*entry->as_indirect_reference());
-    REQUIRE(existing != nullptr);
+    const auto second = fonts.add(first->value());
+    const auto third = fonts.add(first->value());
 
-    REQUIRE(fonts.add(*existing) == "F2");
-    REQUIRE(fonts.add(*existing) == "F3");
+    REQUIRE(second.name() == "F2");
+    REQUIRE(third.name() == "F3");
 
     REQUIRE(fonts.has("F2"));
     REQUIRE(fonts.has("F3"));
 
-    const auto* third = fonts.find("F3");
-    REQUIRE(third != nullptr);
-    REQUIRE(*third->as_indirect_reference() == existing->identity().reference());
+    REQUIRE(third.value().view().owner().identity().reference() ==
+            first->value().view().owner().identity().reference());
 }
 
 TEST_CASE("page fonts set, remove and clear entries", "[page_fonts]")
@@ -193,13 +188,10 @@ TEST_CASE("page fonts set, remove and clear entries", "[page_fonts]")
 
     auto fonts = candidate->resources().fonts();
 
-    const auto* entry = fonts.find("F1");
-    REQUIRE(entry != nullptr);
+    auto first = fonts.get("F1");
+    REQUIRE(first.has_value());
 
-    auto* existing = doc.resolve_object(*entry->as_indirect_reference());
-    REQUIRE(existing != nullptr);
-
-    fonts.set("Custom", *existing);
+    (void)fonts.set("Custom", first->value());
     REQUIRE(fonts.has("Custom"));
 
     fonts.remove("F1");
@@ -238,18 +230,17 @@ TEST_CASE("page fonts register a font and feed the brush", "[page_fonts][write]"
     auto fonts = target.resources().fonts();
     REQUIRE(fonts.empty());
 
-    auto& font = object_manager::allocate_object(fixture.doc(), object{dictionary_object{}});
+    auto& raw = object_manager::allocate_object(fixture.doc(), object{dictionary_object{}});
+    font raw_font{raw};
 
-    const auto name = fonts.add(font);
-    REQUIRE(name == "F1");
+    const auto registered = fonts.add(raw_font);
+    REQUIRE(registered.name() == "F1");
     REQUIRE(fonts.has("F1"));
-
-    const auto* entry = fonts.find("F1");
-    REQUIRE(entry != nullptr);
-    REQUIRE(*entry->as_indirect_reference() == font.identity().reference());
+    REQUIRE(registered.value().is_indirect());
+    REQUIRE(registered.value().view().owner().identity().reference() == raw.identity().reference());
 
     auto painter = target.brush(graphics::brush_mode::append);
-    painter.text().set_font(name, 12.0).show("Hi").end();
+    painter.text().set_font(registered, 12.0).show("Hi").end();
 
     auto contents = target.content();
     REQUIRE(contents.size() == 1);

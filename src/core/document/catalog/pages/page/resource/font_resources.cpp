@@ -3,7 +3,6 @@
 #include "ripper/pdf/core/document.hpp"
 #include "ripper/pdf/core/document/catalog/pages/page/resource/page_resources.hpp"
 #include "ripper/pdf/core/document/font/font.hpp"
-#include "ripper/pdf/core/document/font/simple/type1_font.hpp"
 #include "ripper/pdf/core/document/object/helpers/indirect_object.hpp"
 #include "ripper/pdf/core/document/object/object.hpp"
 #include "ripper/pdf/core/exceptions/exception.hpp"
@@ -76,52 +75,44 @@ bool font_resources::has(std::string_view name) const
     return entries().contains(std::string{name});
 }
 
-const object* font_resources::find(std::string_view name) const
+std::optional<registered_font> font_resources::get(std::string_view name)
 {
-    return entries().get(std::string{name});
+    auto* entry = entries().get(std::string{name});
+    if (entry == nullptr)
+        return std::nullopt;
+
+    auto value = make_font(*entry);
+
+    return registered_font{std::string{name}, std::move(value)};
 }
 
-object* font_resources::find(std::string_view name)
+registered_font font_resources::add(font value)
 {
-    return entries().get(std::string{name});
+    auto name = next_name(entries());
+
+    return set(name, value);
 }
 
-std::string font_resources::add(indirect_object& font)
+registered_font font_resources::set(std::string_view name, font value)
 {
-    auto& fonts = entries();
+    auto key = std::string{name};
 
-    auto name = next_name(fonts);
-    fonts.set(name, object{font.identity().reference()});
+    if (value.is_indirect())
+    {
+        entries().set(key, object{value.view().owner().identity().reference()});
+    }
+    else
+    {
+        entries().set(key, value.view().value().clone());
+    }
 
-    return name;
-}
+    auto* entry = entries().get(key);
+    if (entry == nullptr)
+        throw logic_exception{"Font resource could not be registered"};
 
-void font_resources::set(std::string_view name, indirect_object& font)
-{
-    entries().set(std::string{name}, object{font.identity().reference()});
-}
+    auto stored = make_font(*entry);
 
-registered_font font_resources::add(font& value)
-{
-    auto name = add(value.obj());
-    return registered_font{std::move(name), value};
-}
-
-registered_font font_resources::add_standard(standard_font value)
-{
-    auto created = type1_font::create_standard(document(), value);
-    return add(created);
-}
-
-registered_font font_resources::add_standard(standard_font value, std::string_view encoding)
-{
-    auto created = type1_font::create_standard(document(), value, encoding);
-    return add(created);
-}
-
-void font_resources::set(std::string_view name, font& value)
-{
-    set(name, value.obj());
+    return registered_font{std::move(key), std::move(stored)};
 }
 
 void font_resources::remove(std::string_view name)
@@ -150,6 +141,21 @@ dictionary_object& font_resources::entries()
         throw logic_exception{"Page /Font must be a dictionary"};
 
     return *fonts;
+}
+
+font font_resources::make_font(object& entry)
+{
+    if (entry.is_dictionary())
+        return font{entry, owner()};
+
+    if (entry.is_indirect_reference())
+    {
+        auto* resolved = document().resolve_object(*entry.as_indirect_reference());
+        if (resolved != nullptr && resolved->content().is_dictionary())
+            return font{*resolved};
+    }
+
+    throw logic_exception{"Font resource must be a dictionary or a reference to one"};
 }
 
 std::string font_resources::next_name(const dictionary_object& entries)

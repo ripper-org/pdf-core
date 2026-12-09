@@ -129,13 +129,10 @@ TEST_CASE("page copies inherited /Resources into its own dictionary", "[page_res
     auto fonts = resources.fonts();
     REQUIRE(fonts.has("F1"));
 
-    const auto* entry = fonts.find("F1");
-    REQUIRE(entry != nullptr);
+    auto existing = fonts.get("F1");
+    REQUIRE(existing.has_value());
 
-    auto* existing = doc.resolve_object(*entry->as_indirect_reference());
-    REQUIRE(existing != nullptr);
-
-    REQUIRE(fonts.add(*existing) == "F2");
+    REQUIRE(fonts.add(existing->value()).name() == "F2");
 
     // The ancestor keeps only its original entry.
     auto* ancestor = doc.resolve_object(indirect_reference{4, 0});

@@ -3,6 +3,7 @@
 #include "ripper/pdf/core/document/font/registered_font.hpp"
 #include "ripper/pdf/core/document/object/helpers/direct_object_view.hpp"
 
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -54,36 +55,22 @@ public:
     /// Returns `true` if a font is registered under `name`.
     [[nodiscard]] bool has(std::string_view name) const;
 
-    /// Returns the entry registered as `name`, or `nullptr` if it is absent.
-    [[nodiscard]] const object* find(std::string_view name) const;
-    [[nodiscard]] object* find(std::string_view name);
-
-    /// Registers `font` under a generated unique name and returns that name.
-    [[nodiscard]] std::string add(indirect_object& font);
-
-    /// Registers a typed `font` under a generated unique name and returns a
-    /// handle carrying that name, the font view, and its face.
-    [[nodiscard]] registered_font add(font& value);
-
-    /// Creates a standard-14 Type 1 font with its built-in encoding name,
-    /// registers it, and returns a handle.
+    /// Returns the font registered as `name`, or `std::nullopt` when absent.
     ///
-    /// @throws logic_exception if the font cannot be created or registered.
-    [[nodiscard]] registered_font add_standard(standard_font value);
-
-    /// Creates a standard-14 Type 1 font with an explicit encoding, registers
-    /// it, and returns a handle.
+    /// Works for both direct font dictionaries and indirect font objects.
     ///
-    /// Pass `""` to omit `/Encoding` and rely on the font's built-in encoding.
+    /// @throws logic_exception if the entry is present but is not a font
+    ///         dictionary or a reference to one.
+    [[nodiscard]] std::optional<registered_font> get(std::string_view name);
+
+    /// Registers a `font` under a generated unique name and returns its handle.
     ///
-    /// @throws logic_exception if the font cannot be created or registered.
-    [[nodiscard]] registered_font add_standard(standard_font value, std::string_view encoding);
+    /// An indirect font is stored by reference; a direct font dictionary is
+    /// copied into the resource dictionary.
+    [[nodiscard]] registered_font add(font value);
 
-    /// Registers or overwrites `name` with `font`.
-    void set(std::string_view name, indirect_object& font);
-
-    /// Registers or overwrites `name` with a typed `font`.
-    void set(std::string_view name, font& value);
+    /// Registers or overwrites `name` with a `font` and returns its handle.
+    [[nodiscard]] registered_font set(std::string_view name, font value);
 
     /// Removes `name`; absent names are a no-op.
     void remove(std::string_view name);
@@ -99,6 +86,9 @@ private:
     /// Returns the `/Font` dictionary, validating its shape.
     [[nodiscard]] const dictionary_object& entries() const;
     [[nodiscard]] dictionary_object& entries();
+
+    /// Builds a font view over a `/Font` entry.
+    [[nodiscard]] font make_font(object& entry);
 
     /// Returns the smallest `/F<n>` name not present in `entries`.
     [[nodiscard]] static std::string next_name(const dictionary_object& entries);

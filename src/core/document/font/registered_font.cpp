@@ -7,7 +7,7 @@
 namespace ripper::pdf::core
 {
 registered_font::registered_font(std::string name, font value)
-    : name_{std::move(name)}, value_{value}, face_{value.face()}
+    : name_{std::move(name)}, value_{std::move(value)}
 {
 }
 
@@ -21,13 +21,13 @@ const font& registered_font::value() const noexcept
     return value_;
 }
 
-const font_face& registered_font::face() const noexcept
+font_face registered_font::face() const
 {
-    return face_;
+    return value_.face();
 }
 
-bool registered_font::is_latin_standard() const noexcept
+bool registered_font::is_latin_standard() const
 {
-    return face_.is_latin_standard();
+    return value_.face().is_latin_standard();
 }
 } // namespace ripper::pdf::core
