@@ -146,9 +146,9 @@ TEST_CASE("page fonts expose registered fonts", "[page_fonts]")
 
     auto loaded = fonts.get("F1");
     REQUIRE(loaded.has_value());
-    REQUIRE(loaded->value().is_indirect());
-    REQUIRE(loaded->value().base_font() == "Helvetica");
-    REQUIRE(loaded->value().measure("Hello", 10.0) == Catch::Approx(22.78));
+    REQUIRE(loaded->is_indirect());
+    REQUIRE(loaded->base_font() == "Helvetica");
+    REQUIRE(loaded->measure("Hello", 10.0) == Catch::Approx(22.78));
     REQUIRE_FALSE(fonts.get("F2").has_value());
 }
 
@@ -165,17 +165,19 @@ TEST_CASE("page fonts generate unique names", "[page_fonts]")
     auto first = fonts.get("F1");
     REQUIRE(first.has_value());
 
-    const auto second = fonts.add(first->value());
-    const auto third = fonts.add(first->value());
+    const auto second_name = fonts.add(*first);
+    const auto third_name = fonts.add(*first);
 
-    REQUIRE(second.name() == "F2");
-    REQUIRE(third.name() == "F3");
+    REQUIRE(second_name == "F2");
+    REQUIRE(third_name == "F3");
 
     REQUIRE(fonts.has("F2"));
     REQUIRE(fonts.has("F3"));
 
-    REQUIRE(third.value().view().owner().identity().reference() ==
-            first->value().view().owner().identity().reference());
+    auto third = fonts.get(third_name);
+    REQUIRE(third.has_value());
+    REQUIRE(third->view().owner().identity().reference() ==
+            first->view().owner().identity().reference());
 }
 
 TEST_CASE("page fonts set, remove and clear entries", "[page_fonts]")
@@ -191,7 +193,7 @@ TEST_CASE("page fonts set, remove and clear entries", "[page_fonts]")
     auto first = fonts.get("F1");
     REQUIRE(first.has_value());
 
-    (void)fonts.set("Custom", first->value());
+    fonts.set("Custom", *first);
     REQUIRE(fonts.has("Custom"));
 
     fonts.remove("F1");
@@ -233,14 +235,17 @@ TEST_CASE("page fonts register a font and feed the brush", "[page_fonts][write]"
     auto& raw = object_manager::allocate_object(fixture.doc(), object{dictionary_object{}});
     font raw_font{raw};
 
-    const auto registered = fonts.add(raw_font);
-    REQUIRE(registered.name() == "F1");
+    const auto name = fonts.add(raw_font);
+    REQUIRE(name == "F1");
     REQUIRE(fonts.has("F1"));
-    REQUIRE(registered.value().is_indirect());
-    REQUIRE(registered.value().view().owner().identity().reference() == raw.identity().reference());
+
+    auto registered = fonts.get("F1");
+    REQUIRE(registered.has_value());
+    REQUIRE(registered->is_indirect());
+    REQUIRE(registered->view().owner().identity().reference() == raw.identity().reference());
 
     auto painter = target.brush(graphics::brush_mode::append);
-    painter.text().set_font(registered, 12.0).show("Hi").end();
+    painter.text().set_font(name, 12.0).show("Hi").end();
 
     auto contents = target.content();
     REQUIRE(contents.size() == 1);

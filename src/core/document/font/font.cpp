@@ -75,11 +75,6 @@ const dictionary_object& font::dictionary() const
     return *dict;
 }
 
-font_face font::face() const
-{
-    return font_face::from(dictionary());
-}
-
 std::string_view font::subtype() const
 {
     const auto* entry = dictionary().get_name("Subtype");
@@ -121,7 +116,7 @@ font::font_kind font::kind() const
     return font_kind::unknown;
 }
 
-std::string_view font::encoding_name() const
+std::string_view font::encoding() const
 {
     const font_encoding encoding{dictionary().get("Encoding")};
 
@@ -261,7 +256,7 @@ double font::raw_simple_width(std::uint8_t code) const
     }
 
     if (const auto recognized = standard(); recognized.has_value())
-        return standard_glyph_width(*recognized, encoding_name(), code);
+        return standard_glyph_width(*recognized, encoding(), code);
 
     return missing_width();
 }
@@ -342,6 +337,20 @@ bool font::is_composite() const
 bool font::is_standard() const
 {
     return standard().has_value();
+}
+
+bool font::is_latin_standard() const
+{
+    const auto recognized = standard();
+
+    return recognized.has_value() && recognized->is_latin_standard();
+}
+
+bool font::is_symbolic() const
+{
+    const auto recognized = standard();
+
+    return recognized.has_value() && recognized->is_symbolic();
 }
 
 std::optional<standard_font> font::standard() const

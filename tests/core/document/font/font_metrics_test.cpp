@@ -31,8 +31,7 @@ TEST_CASE("standard fonts honour a declared encoding", "[font][metrics]")
 
     auto win_ansi =
         standard_type1_font::create(fixture.doc(), standard_font::helvetica, "WinAnsiEncoding");
-    const auto win_ansi_face = win_ansi.face();
-    REQUIRE(win_ansi_face.encoding() == "WinAnsiEncoding");
+    REQUIRE(win_ansi.encoding() == "WinAnsiEncoding");
     REQUIRE(win_ansi.glyph_width(0x93) == Catch::Approx(0.333));
     REQUIRE(win_ansi.measure(std::string_view{"\x93", 1}, 10.0) == Catch::Approx(3.33));
 }

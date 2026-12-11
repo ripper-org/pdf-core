@@ -27,19 +27,17 @@ TEST_CASE("standard_type1_font builds a generic Type 1 font", "[font]")
     REQUIRE_FALSE(helvetica.is_embedded());
     REQUIRE_FALSE(helvetica.descriptor().has_value());
 
-    const auto face = helvetica.face();
-    REQUIRE(face.name() == "Helvetica");
-    REQUIRE(face.encoding() == "StandardEncoding");
-    REQUIRE(face.is_latin_standard());
+    REQUIRE(helvetica.encoding() == "StandardEncoding");
+    REQUIRE(helvetica.is_latin_standard());
 
     const auto& dictionary = helvetica.dictionary();
     REQUIRE(dictionary.get_name("Type")->value == "Font");
 
     auto symbol = standard_type1_font::symbol(fixture.doc());
     REQUIRE(symbol.base_font() == "Symbol");
-    const auto symbol_face = symbol.face();
-    REQUIRE(symbol_face.encoding().empty());
+    REQUIRE(symbol.encoding().empty());
     REQUIRE(symbol.is_standard());
+    REQUIRE(symbol.is_symbolic());
 }
 
 TEST_CASE("a standard font survives save and reopen", "[font][e2e][save]")
@@ -56,13 +54,9 @@ TEST_CASE("a standard font survives save and reopen", "[font][e2e][save]")
         REQUIRE(target.has_value());
 
         auto helvetica = standard_type1_font::helvetica(doc);
-        const auto registered = target->resources().fonts().add(helvetica);
+        const auto name = target->resources().fonts().add(helvetica);
 
-        target->brush(graphics::brush_mode::append)
-            .text()
-            .set_font(registered, 11.0)
-            .show("Hello")
-            .end();
+        target->brush(graphics::brush_mode::append).text().set_font(name, 11.0).show("Hello").end();
 
         REQUIRE_NOTHROW(doc.save());
     }
@@ -77,11 +71,11 @@ TEST_CASE("a standard font survives save and reopen", "[font][e2e][save]")
 
     auto loaded = fonts.get("F1");
     REQUIRE(loaded.has_value());
-    REQUIRE(loaded->value().is_indirect());
-    REQUIRE(loaded->value().base_font() == "Helvetica");
-    REQUIRE(loaded->value().subtype() == "Type1");
-    REQUIRE(loaded->value().face().is_latin_standard());
-    REQUIRE(loaded->value().measure("Hello", 11.0) == Catch::Approx(25.058));
+    REQUIRE(loaded->is_indirect());
+    REQUIRE(loaded->base_font() == "Helvetica");
+    REQUIRE(loaded->subtype() == "Type1");
+    REQUIRE(loaded->is_latin_standard());
+    REQUIRE(loaded->measure("Hello", 11.0) == Catch::Approx(25.058));
 
     auto contents = target->content();
     REQUIRE(contents.size() == 1);

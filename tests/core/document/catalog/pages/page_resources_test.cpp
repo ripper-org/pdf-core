@@ -132,7 +132,7 @@ TEST_CASE("page copies inherited /Resources into its own dictionary", "[page_res
     auto existing = fonts.get("F1");
     REQUIRE(existing.has_value());
 
-    REQUIRE(fonts.add(existing->value()).name() == "F2");
+    REQUIRE(fonts.add(*existing) == "F2");
 
     // The ancestor keeps only its original entry.
     auto* ancestor = doc.resolve_object(indirect_reference{4, 0});

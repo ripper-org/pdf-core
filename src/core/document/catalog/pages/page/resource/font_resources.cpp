@@ -10,7 +10,6 @@
 #include <cstddef>
 #include <string>
 #include <string_view>
-#include <utility>
 
 namespace ripper::pdf::core
 {
@@ -75,25 +74,24 @@ bool font_resources::has(std::string_view name) const
     return entries().contains(std::string{name});
 }
 
-std::optional<registered_font> font_resources::get(std::string_view name)
+std::optional<font> font_resources::get(std::string_view name)
 {
     auto* entry = entries().get(std::string{name});
     if (entry == nullptr)
         return std::nullopt;
 
-    auto value = make_font(*entry);
-
-    return registered_font{std::string{name}, std::move(value)};
+    return make_font(*entry);
 }
 
-registered_font font_resources::add(font value)
+std::string font_resources::add(font value)
 {
     auto name = next_name(entries());
+    set(name, value);
 
-    return set(name, value);
+    return name;
 }
 
-registered_font font_resources::set(std::string_view name, font value)
+void font_resources::set(std::string_view name, font value)
 {
     auto key = std::string{name};
 
@@ -105,14 +103,6 @@ registered_font font_resources::set(std::string_view name, font value)
     {
         entries().set(key, value.view().value().clone());
     }
-
-    auto* entry = entries().get(key);
-    if (entry == nullptr)
-        throw logic_exception{"Font resource could not be registered"};
-
-    auto stored = make_font(*entry);
-
-    return registered_font{std::move(key), std::move(stored)};
 }
 
 void font_resources::remove(std::string_view name)

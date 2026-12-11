@@ -1,7 +1,6 @@
 #include "ripper/pdf/core/document/graphics/text/text.hpp"
 
 #include "ripper/pdf/core/document/catalog/pages/page/content/operator.hpp"
-#include "ripper/pdf/core/document/font/registered_font.hpp"
 #include "ripper/pdf/core/document/graphics/brush/brush.hpp"
 #include "ripper/pdf/core/exceptions/exception.hpp"
 
@@ -14,13 +13,6 @@ text& text::set_font(std::string_view font_name, double size)
 {
     ensure_active();
     brush_->set_font(font_name, size);
-    return *this;
-}
-
-text& text::set_font(const registered_font& font, double size)
-{
-    ensure_active();
-    brush_->set_font(font, size);
     return *this;
 }
 

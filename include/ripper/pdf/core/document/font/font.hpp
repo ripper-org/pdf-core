@@ -1,7 +1,6 @@
 #pragma once
 
 #include "ripper/pdf/core/document/font/font_descriptor.hpp"
-#include "ripper/pdf/core/document/font/font_face.hpp"
 #include "ripper/pdf/core/document/font/standard_font.hpp"
 #include "ripper/pdf/core/document/object/helpers/object_view.hpp"
 
@@ -53,19 +52,17 @@ public:
     [[nodiscard]] dictionary_object& dictionary();
     [[nodiscard]] const dictionary_object& dictionary() const;
 
-    /// Returns an immutable projection of the identifying dictionary entries.
-    ///
-    /// The returned face owns its strings, but its string accessors are only
-    /// valid while the face is alive, so bind it to a variable before taking a
-    /// view from it.
-    [[nodiscard]] font_face face() const;
-
     /// Returns `/Subtype` (for example `"Type1"`, `"TrueType"`, `"Type0"`), or
     /// an empty view when the entry is absent.
     [[nodiscard]] std::string_view subtype() const;
 
     /// Returns `/BaseFont`, or an empty view when the entry is absent.
     [[nodiscard]] std::string_view base_font() const;
+
+    /// Returns the declared `/Encoding` name, or `/BaseEncoding` when
+    /// `/Encoding` is a dictionary. Empty means the font's built-in encoding
+    /// applies.
+    [[nodiscard]] std::string_view encoding() const;
 
     /// Returns `/Name` (required for non-standard Type 1 fonts), or
     /// `std::nullopt` when the entry is absent or is not a name.
@@ -112,6 +109,13 @@ public:
     /// A subset prefix (`ABCDEF+`) is ignored.
     [[nodiscard]] bool is_standard() const;
 
+    /// Returns `true` for the twelve standard Latin text fonts.
+    [[nodiscard]] bool is_latin_standard() const;
+
+    /// Returns `true` for the standard symbolic fonts (`Symbol` and
+    /// `ZapfDingbats`).
+    [[nodiscard]] bool is_symbolic() const;
+
     /// Returns the standard-14 font matching `/BaseFont`, if any.
     [[nodiscard]] std::optional<standard_font> standard() const;
 
@@ -127,10 +131,6 @@ private:
     };
 
     [[nodiscard]] font_kind kind() const;
-
-    /// Returns the `/Encoding` name, or `/BaseEncoding` for an encoding
-    /// dictionary. Empty means the font's built-in encoding.
-    [[nodiscard]] std::string_view encoding_name() const;
 
     /// Returns the raw simple-font width in glyph space, or 0 when unknown.
     [[nodiscard]] double raw_simple_width(std::uint8_t code) const;

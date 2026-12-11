@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ripper/pdf/core/document/font/registered_font.hpp"
+#include "ripper/pdf/core/document/font/font.hpp"
 #include "ripper/pdf/core/document/object/helpers/direct_object_view.hpp"
 
 #include <optional>
@@ -61,16 +61,16 @@ public:
     ///
     /// @throws logic_exception if the entry is present but is not a font
     ///         dictionary or a reference to one.
-    [[nodiscard]] std::optional<registered_font> get(std::string_view name);
+    [[nodiscard]] std::optional<font> get(std::string_view name);
 
-    /// Registers a `font` under a generated unique name and returns its handle.
+    /// Registers a `font` under a generated unique name and returns that name.
     ///
     /// An indirect font is stored by reference; a direct font dictionary is
     /// copied into the resource dictionary.
-    [[nodiscard]] registered_font add(font value);
+    [[nodiscard]] std::string add(font value);
 
-    /// Registers or overwrites `name` with a `font` and returns its handle.
-    [[nodiscard]] registered_font set(std::string_view name, font value);
+    /// Registers or overwrites `name` with a `font`.
+    void set(std::string_view name, font value);
 
     /// Removes `name`; absent names are a no-op.
     void remove(std::string_view name);

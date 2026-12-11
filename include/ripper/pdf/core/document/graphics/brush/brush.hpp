@@ -16,11 +16,6 @@
 #include <string_view>
 #include <vector>
 
-namespace ripper::pdf::core
-{
-class registered_font;
-}
-
 namespace ripper::pdf::core::graphics
 {
 /// Where a new content stream is placed in the page's /Contents entry.
@@ -172,9 +167,6 @@ public:
 
     /// Set the font resource name and size (`Tf`).
     brush& set_font(std::string_view font_name, double size);
-
-    /// Set the font from a registered font handle (`Tf`).
-    brush& set_font(const registered_font& font, double size);
 
     /// Set character spacing (`Tc`).
     brush& set_character_spacing(double spacing);

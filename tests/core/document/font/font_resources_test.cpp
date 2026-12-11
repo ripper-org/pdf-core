@@ -18,30 +18,29 @@ TEST_CASE("font_resources registers a generic font and feeds the brush",
     auto helvetica = standard_type1_font::helvetica(fixture.doc());
     auto fonts = target.resources().fonts();
 
-    const auto registered = fonts.add(helvetica);
-    const auto registered_face = registered.face();
-    REQUIRE(registered.name() == "F1");
-    REQUIRE(registered_face.name() == "Helvetica");
-    REQUIRE(registered.is_latin_standard());
-    REQUIRE(fonts.has(registered.name()));
+    const auto name = fonts.add(helvetica);
+    REQUIRE(name == "F1");
+    REQUIRE(fonts.has(name));
 
-    auto loaded = fonts.get(registered.name());
+    auto loaded = fonts.get(name);
     REQUIRE(loaded.has_value());
-    REQUIRE(loaded->value().is_indirect());
-    REQUIRE(loaded->value().view().owner().identity().reference() ==
+    REQUIRE(loaded->is_indirect());
+    REQUIRE(loaded->base_font() == "Helvetica");
+    REQUIRE(loaded->is_latin_standard());
+    REQUIRE(loaded->view().owner().identity().reference() ==
             helvetica.view().owner().identity().reference());
 
     auto painter = target.brush(graphics::brush_mode::append);
-    painter.text().set_font(registered, 12.0).show("Hi").end();
+    painter.text().set_font(name, 12.0).show("Hi").end();
 
     auto contents = target.content();
     REQUIRE(contents.size() == 1);
     REQUIRE(decoded_text(*contents.at(0).stream()) == "BT\n/F1 12.0 Tf\n(Hi) Tj\nET\n");
 
-    const auto courier = fonts.add(standard_type1_font::courier(fixture.doc()));
-    const auto courier_face = courier.face();
-    REQUIRE(courier.name() == "F2");
-    REQUIRE(courier_face.name() == "Courier");
+    REQUIRE(fonts.add(standard_type1_font::courier(fixture.doc())) == "F2");
+    auto courier = fonts.get("F2");
+    REQUIRE(courier.has_value());
+    REQUIRE(courier->base_font() == "Courier");
     REQUIRE(fonts.has("F2"));
 }
 
@@ -53,14 +52,13 @@ TEST_CASE("font_resources looks fonts up through the generic font API", "[font][
     auto fonts = target.resources().fonts();
     REQUIRE_FALSE(fonts.get("F1").has_value());
 
-    const auto registered = fonts.add(standard_type1_font::helvetica(fixture.doc()));
+    const auto name = fonts.add(standard_type1_font::helvetica(fixture.doc()));
 
-    auto loaded = fonts.get(registered.name());
+    auto loaded = fonts.get(name);
     REQUIRE(loaded.has_value());
-    REQUIRE(loaded->name() == registered.name());
-    REQUIRE(loaded->value().is_indirect());
-    REQUIRE(loaded->value().base_font() == "Helvetica");
-    REQUIRE(loaded->value().measure("Hello World", 12.0) == Catch::Approx(62.004));
+    REQUIRE(loaded->is_indirect());
+    REQUIRE(loaded->base_font() == "Helvetica");
+    REQUIRE(loaded->measure("Hello World", 12.0) == Catch::Approx(62.004));
 
     REQUIRE_FALSE(fonts.get("F9").has_value());
 }
@@ -79,14 +77,12 @@ TEST_CASE("font_resources stores direct font dictionaries", "[font][page_fonts]"
     font direct_view{direct_value, target.obj()};
 
     auto fonts = target.resources().fonts();
-    const auto registered = fonts.set("Direct", direct_view);
-    REQUIRE(registered.name() == "Direct");
-    REQUIRE_FALSE(registered.value().is_indirect());
+    fonts.set("Direct", direct_view);
 
     auto loaded = fonts.get("Direct");
     REQUIRE(loaded.has_value());
-    REQUIRE_FALSE(loaded->value().is_indirect());
-    REQUIRE(loaded->value().base_font() == "Helvetica");
-    REQUIRE(loaded->value().measure("Hello", 10.0) == Catch::Approx(22.78));
+    REQUIRE_FALSE(loaded->is_indirect());
+    REQUIRE(loaded->base_font() == "Helvetica");
+    REQUIRE(loaded->measure("Hello", 10.0) == Catch::Approx(22.78));
 }
 } // namespace ripper::pdf::core
