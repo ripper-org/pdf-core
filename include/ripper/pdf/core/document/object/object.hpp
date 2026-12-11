@@ -47,6 +47,8 @@ class dictionary_object
 {
 public:
     /// Type alias for the underlying storage.
+    /// @todo Add transparent heterogeneous lookup so `get`, `contains` and
+    ///       `remove` can accept `std::string_view` without a temporary key.
     using dictionary_map_type = std::unordered_map<std::string, object>;
 
     /// Construct an empty dictionary.
