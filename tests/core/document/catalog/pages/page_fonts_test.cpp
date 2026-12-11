@@ -176,8 +176,7 @@ TEST_CASE("page fonts generate unique names", "[page_fonts]")
 
     auto third = fonts.get(third_name);
     REQUIRE(third.has_value());
-    REQUIRE(third->view().owner().identity().reference() ==
-            first->view().owner().identity().reference());
+    REQUIRE(third->owner().identity().reference() == first->owner().identity().reference());
 }
 
 TEST_CASE("page fonts set, remove and clear entries", "[page_fonts]")
@@ -242,7 +241,7 @@ TEST_CASE("page fonts register a font and feed the brush", "[page_fonts][write]"
     auto registered = fonts.get("F1");
     REQUIRE(registered.has_value());
     REQUIRE(registered->is_indirect());
-    REQUIRE(registered->view().owner().identity().reference() == raw.identity().reference());
+    REQUIRE(registered->owner().identity().reference() == raw.identity().reference());
 
     auto painter = target.brush(graphics::brush_mode::append);
     painter.text().set_font(name, 12.0).show("Hi").end();

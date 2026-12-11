@@ -6,6 +6,8 @@
 
 namespace ripper::pdf::core
 {
+class document;
+
 /// Non-owning, untyped view over a PDF indirect object.
 ///
 /// This is the base of the high-level view API for PDF entities that have their
@@ -30,6 +32,9 @@ public:
 
     /// Returns a const reference to the underlying indirect_object.
     [[nodiscard]] const indirect_object& obj() const noexcept;
+
+    /// Returns the document that owns the viewed object.
+    [[nodiscard]] document& document() const;
 
     /// Rebind this view to a different indirect_object.
     ///

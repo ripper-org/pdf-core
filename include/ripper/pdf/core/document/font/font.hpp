@@ -20,7 +20,7 @@ class dictionary_object;
 /// concrete font type.
 ///
 /// The owning document must outlive the view.
-class font
+class font : public object_view
 {
 public:
     /// Wraps `view` as a font.
@@ -37,16 +37,6 @@ public:
     ///
     /// @throws logic_exception if `value` is not a dictionary.
     font(object& value, indirect_object& owner);
-
-    /// Returns the underlying object view.
-    [[nodiscard]] object_view& view() noexcept;
-    [[nodiscard]] const object_view& view() const noexcept;
-
-    /// Returns `true` when the font is held in an indirect object.
-    [[nodiscard]] bool is_indirect() const noexcept;
-
-    /// Returns the document that owns the font.
-    [[nodiscard]] document& document() const;
 
     /// Returns the font dictionary.
     [[nodiscard]] dictionary_object& dictionary();
@@ -150,7 +140,5 @@ private:
 
     /// Returns the descriptor dictionary, following the Type 0 descendant chain.
     [[nodiscard]] const dictionary_object* descriptor_dictionary() const;
-
-    object_view view_;
 };
 } // namespace ripper::pdf::core

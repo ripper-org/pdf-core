@@ -12,7 +12,7 @@ namespace ripper::pdf::core
 {
 catalog::catalog(indirect_object& obj) noexcept : indirect_object_view(obj) {}
 
-catalog catalog::parse(document& doc)
+catalog catalog::parse(class document& doc)
 {
     auto root_ref = doc.trailer().compiled().root();
     if (!root_ref)
@@ -21,7 +21,7 @@ catalog catalog::parse(document& doc)
     return ripper::pdf::core::catalog{*doc.resolve_object(*root_ref)};
 }
 
-catalog catalog::create(document& doc)
+catalog catalog::create(class document& doc)
 {
     auto root_pages = pages::create_root(doc);
 

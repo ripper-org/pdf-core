@@ -13,17 +13,13 @@ class dictionary_object;
 /// composite Type 0 font (whose descendant carries the descriptor).
 ///
 /// The owning document must outlive the view.
-class font_descriptor
+class font_descriptor : public object_view
 {
 public:
     /// Wraps an object as a font descriptor.
     ///
     /// @throws logic_exception if the object is not a dictionary.
     explicit font_descriptor(object_view view);
-
-    /// Returns the underlying object view.
-    [[nodiscard]] object_view& view() noexcept;
-    [[nodiscard]] const object_view& view() const noexcept;
 
     /// Returns the descriptor dictionary.
     [[nodiscard]] dictionary_object& dictionary();
@@ -35,8 +31,5 @@ public:
     /// Returns `true` when the descriptor carries an embedded font program
     /// (`/FontFile`, `/FontFile2` or `/FontFile3`).
     [[nodiscard]] bool is_embedded() const;
-
-private:
-    object_view view_;
 };
 } // namespace ripper::pdf::core

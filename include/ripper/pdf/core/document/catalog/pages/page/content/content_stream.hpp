@@ -29,7 +29,7 @@ public:
     /// it with `page_contents::append`, `insert`, or `replace`.
     ///
     /// @throws logic_exception if the commit fails.
-    [[nodiscard]] static content_stream create(document& doc);
+    [[nodiscard]] static content_stream create(class document& doc);
 
     /// Returns the underlying stream, or `nullptr` if the object is not a stream.
     [[nodiscard]] stream_object* stream() noexcept;

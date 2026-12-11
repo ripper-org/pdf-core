@@ -11,7 +11,6 @@
 #include <string>
 #include <string_view>
 #include <utility>
-#include <vector>
 
 namespace ripper::pdf::core
 {
@@ -24,9 +23,9 @@ namespace
 }
 } // namespace
 
-font::font(object_view view) : view_{std::move(view)}
+font::font(object_view view) : object_view{std::move(view)}
 {
-    if (view_.value().as_dictionary() == nullptr)
+    if (value().as_dictionary() == nullptr)
         throw logic_exception{"Font object must be a dictionary"};
 }
 
@@ -37,29 +36,9 @@ font::font(object& value, indirect_object& owner)
 {
 }
 
-object_view& font::view() noexcept
-{
-    return view_;
-}
-
-const object_view& font::view() const noexcept
-{
-    return view_;
-}
-
-bool font::is_indirect() const noexcept
-{
-    return view_.is_indirect();
-}
-
-document& font::document() const
-{
-    return view_.document();
-}
-
 dictionary_object& font::dictionary()
 {
-    auto* dict = view_.value().as_dictionary();
+    auto* dict = value().as_dictionary();
     if (dict == nullptr)
         throw logic_exception{"Font object must be a dictionary"};
 
@@ -68,7 +47,7 @@ dictionary_object& font::dictionary()
 
 const dictionary_object& font::dictionary() const
 {
-    const auto* dict = view_.value().as_dictionary();
+    const auto* dict = value().as_dictionary();
     if (dict == nullptr)
         throw logic_exception{"Font object must be a dictionary"};
 
@@ -203,7 +182,7 @@ std::optional<font_descriptor> font::descriptor()
         return std::nullopt;
 
     if (entry->is_dictionary())
-        return font_descriptor{object_view{direct_object_view{*entry, view_.owner()}}};
+        return font_descriptor{object_view{direct_object_view{*entry, owner()}}};
 
     if (entry->is_indirect_reference())
     {

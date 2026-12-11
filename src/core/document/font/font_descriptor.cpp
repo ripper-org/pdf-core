@@ -7,25 +7,15 @@
 
 namespace ripper::pdf::core
 {
-font_descriptor::font_descriptor(object_view view) : view_{std::move(view)}
+font_descriptor::font_descriptor(object_view view) : object_view{std::move(view)}
 {
-    if (view_.value().as_dictionary() == nullptr)
+    if (value().as_dictionary() == nullptr)
         throw logic_exception{"Font descriptor must be a dictionary"};
-}
-
-object_view& font_descriptor::view() noexcept
-{
-    return view_;
-}
-
-const object_view& font_descriptor::view() const noexcept
-{
-    return view_;
 }
 
 dictionary_object& font_descriptor::dictionary()
 {
-    auto* dict = view_.value().as_dictionary();
+    auto* dict = value().as_dictionary();
     if (dict == nullptr)
         throw logic_exception{"Font descriptor must be a dictionary"};
 
@@ -34,7 +24,7 @@ dictionary_object& font_descriptor::dictionary()
 
 const dictionary_object& font_descriptor::dictionary() const
 {
-    const auto* dict = view_.value().as_dictionary();
+    const auto* dict = value().as_dictionary();
     if (dict == nullptr)
         throw logic_exception{"Font descriptor must be a dictionary"};
 

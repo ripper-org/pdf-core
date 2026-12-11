@@ -27,8 +27,7 @@ TEST_CASE("font_resources registers a generic font and feeds the brush",
     REQUIRE(loaded->is_indirect());
     REQUIRE(loaded->base_font() == "Helvetica");
     REQUIRE(loaded->is_latin_standard());
-    REQUIRE(loaded->view().owner().identity().reference() ==
-            helvetica.view().owner().identity().reference());
+    REQUIRE(loaded->owner().identity().reference() == helvetica.owner().identity().reference());
 
     auto painter = target.brush(graphics::brush_mode::append);
     painter.text().set_font(name, 12.0).show("Hi").end();

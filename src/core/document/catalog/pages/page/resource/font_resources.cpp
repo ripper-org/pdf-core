@@ -97,11 +97,11 @@ void font_resources::set(std::string_view name, font value)
 
     if (value.is_indirect())
     {
-        entries().set(key, object{value.view().owner().identity().reference()});
+        entries().set(key, object{value.owner().identity().reference()});
     }
     else
     {
-        entries().set(key, value.view().value().clone());
+        entries().set(key, value.value().clone());
     }
 }
 

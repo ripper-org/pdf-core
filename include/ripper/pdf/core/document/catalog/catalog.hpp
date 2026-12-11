@@ -24,7 +24,7 @@ public:
     ///
     /// @throws parse_exception if the trailer /Root is missing or the resolved
     ///         object cannot be found.
-    [[nodiscard]] static catalog parse(document& doc);
+    [[nodiscard]] static catalog parse(class document& doc);
 
     /// Allocate a new catalog into the xref and set the trailer /Root.
     ///
@@ -33,7 +33,7 @@ public:
     /// wires the trailer /Root to the new catalog.
     ///
     /// @throws logic_exception if the xref or trailer operations fail.
-    [[nodiscard]] static catalog create(document& doc);
+    [[nodiscard]] static catalog create(class document& doc);
 
     /// Return a pages view for this catalog's page tree.
     ///

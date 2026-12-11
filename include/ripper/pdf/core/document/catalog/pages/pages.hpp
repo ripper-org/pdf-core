@@ -35,7 +35,7 @@ public:
     /// document.
     ///
     /// @throws logic_exception if the commit fails.
-    [[nodiscard]] static pages create_root(document& doc);
+    [[nodiscard]] static pages create_root(class document& doc);
 
     /// Returns the total page count from the /Count entry.
     [[nodiscard]] std::uint64_t count() const;

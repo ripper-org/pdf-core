@@ -8,9 +8,13 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <string>
+#include <type_traits>
 
 namespace ripper::pdf::core
 {
+static_assert(std::is_base_of_v<object_view, font>);
+static_assert(std::is_base_of_v<object_view, font_descriptor>);
+
 TEST_CASE("standard_type1_font builds a generic Type 1 font", "[font]")
 {
     writer_document fixture;

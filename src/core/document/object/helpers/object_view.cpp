@@ -30,10 +30,7 @@ const object& object_view::value() const noexcept
 
 document& object_view::document() const
 {
-    if (const auto* view = as_indirect())
-        return view->obj().identity().owner();
-
-    return as_direct()->document();
+    return owner().identity().owner();
 }
 
 indirect_object& object_view::owner() noexcept

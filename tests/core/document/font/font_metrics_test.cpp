@@ -106,7 +106,7 @@ TEST_CASE("font descriptors expose embedding and missing widths", "[font][descri
 
     auto descriptor_view = parsed.descriptor();
     REQUIRE(descriptor_view.has_value());
-    REQUIRE_FALSE(descriptor_view->view().is_indirect());
+    REQUIRE_FALSE(descriptor_view->is_indirect());
     REQUIRE(descriptor_view->missing_width() == Catch::Approx(500.0));
     REQUIRE(descriptor_view->is_embedded());
 }

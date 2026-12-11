@@ -16,6 +16,11 @@ const indirect_object& indirect_object_view::obj() const noexcept
     return obj_.get();
 }
 
+document& indirect_object_view::document() const
+{
+    return obj_.get().identity().owner();
+}
+
 void indirect_object_view::rebind(indirect_object& obj) noexcept
 {
     obj_ = std::ref(obj);

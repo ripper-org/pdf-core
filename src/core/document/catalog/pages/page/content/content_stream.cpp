@@ -12,7 +12,7 @@ namespace ripper::pdf::core
 {
 content_stream::content_stream(indirect_object& obj) noexcept : indirect_object_view(obj) {}
 
-content_stream content_stream::create(document& doc)
+content_stream content_stream::create(class document& doc)
 {
     // An empty stream still needs /Length in its dictionary: the serializer
     // writes the dictionary verbatim.

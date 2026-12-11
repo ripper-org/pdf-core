@@ -19,7 +19,7 @@ namespace ripper::pdf::core
 {
 pages::pages(indirect_object& obj) noexcept : indirect_object_view(obj) {}
 
-pages pages::create_root(document& doc)
+pages pages::create_root(class document& doc)
 {
     dictionary_object pages_dict;
     pages_dict.set("Type", object{name_object{"Pages"}});
